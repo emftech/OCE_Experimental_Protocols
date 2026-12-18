@@ -14,6 +14,15 @@ The protocols are implemented on two kinds of OCT system:
 
 The generator and the processing are system-agnostic. Only the raw-spectrum-to-complex-A-line step (`SBM_FrameCplx`), the raw-file header reader and the acquisition-software glue are system-specific; the `SBM_TwinOCT_*` prefix is historical. The simulation framework is in the companion repository **[OCE_AcquisitionProtocols_Simulator](https://github.com/emftech/OCE_AcquisitionProtocols_Simulator)**, which also has the thesis manuscript.
 
+## Study code of the validation study
+
+The code of the validation study (simulations matched to experiments, manuscript in preparation) is organized by study; see **[docs/STUDY_DESIGN.md](docs/STUDY_DESIGN.md)** for the four stages of the work, the two studies, the protocol definitions, the shared processing settings and a script-by-script map to the manuscript items.
+
+- `StudyA_SSOCT/`: multimeridian MB on the swept-source OCT (Ecoflex phantom): processing, needle-shadow cleaning, grading, analysis, comparison with simulation set A.
+- `StudyB_SDOCT/`: MB, point-wise raster MB, raster BM and SBM on the spectral-domain OCT (gelatin phantoms with inclusions): SD-OCT pipeline, inclusion campaign, raster BM timing diagnostic, system performance.
+- `Manuscript_Figures/`: data figures and companion videos.
+- `jbo_paths.m`: data locations (environment variables `JBO_DATA`, `JBO_RAW_SDOCT`, `JBO_SIM_RESULTS`, or edit the placeholders). The data are not included; they are available from the authors upon reasonable request.
+
 ## Repository layout
 
 ```

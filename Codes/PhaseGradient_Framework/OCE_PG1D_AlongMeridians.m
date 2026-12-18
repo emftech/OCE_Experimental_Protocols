@@ -45,7 +45,8 @@ function R = OCE_PG1D_AlongMeridians(Meridian_Frames, Geom, fs, f_exc, varargin)
 %   'ExcludeCenterRadius_mm' : reject estimates closer than this to the
 %                       excitation point (default 0)
 %   'GridSize'        : en face grid size [Ny Nx] or scalar (default nPosPerMer)
-%   'InterpMethod'    : 'natural' (default), 'linear' or 'nearest'
+%   'InterpMethod'    : 'natural' (default), 'linear', 'nearest' or
+%                       'knncubic' (OCE_MB_KNNCubicWeights, 26-11-2026)
 %   'PhasorMethod'    : 'dtft' (default) or 'fftbin'
 %   'TemporalHann'    : default true
 %   'Regularize'      : also compute 1D PG-TV (default true)
@@ -222,6 +223,18 @@ SparseR2         = accumulateNearest(x_mm, y_mm, Xv, Yv, Rv);
 [Pu, ~, grp] = uniquetol([Xv Yv], 1e-9, 'ByRows', true, 'DataScale', 1);
 avg = @(v) accumarray(grp, v, [], @mean);
 
+if strcmpi(opts.InterpMethod, 'knncubic')
+    % kNN bicubic gridding of the 1D estimates (convex hull of the valid
+    % estimates as support, as 'natural' with 'none' extrapolation)
+    MerAll = repmat(1:nMer, nPos, 1);
+    Fh = scatteredInterpolant(Pu(:,1), Pu(:,2), ones(size(Pu,1),1), 'linear', 'none');
+    inH = isfinite(Fh(Xq_mm, Yq_mm));
+    Wk = OCE_MB_KNNCubicWeights(Xv, Yv, MerAll(valid), Xq_mm(inH), Yq_mm(inH), 'Center_mm', Geom.Center_mm);
+    Elastogram_1DPG = nan(size(Xq_mm)); R2_map = Elastogram_1DPG; K_map = Elastogram_1DPG;
+    Elastogram_1DPG(inH) = Wk*Cv;
+    R2_map(inH) = Wk*Rv;
+    K_map(inH) = Wk*Kv;
+else
 F_c = scatteredInterpolant(Pu(:,1), Pu(:,2), avg(Cv), opts.InterpMethod, 'none');
 Elastogram_1DPG = F_c(Xq_mm, Yq_mm);
 
@@ -230,6 +243,7 @@ R2_map = F_c(Xq_mm, Yq_mm);
 
 F_c.Values = avg(Kv);
 K_map = F_c(Xq_mm, Yq_mm);
+end
 
 SupportMask = DiskMask & isfinite(K_map);
 
